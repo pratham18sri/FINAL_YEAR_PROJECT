@@ -1,19 +1,34 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patient desk · SmartQueue</title><link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header><div class="wrap bar"><a class="brand" href="./"><span class="mark" aria-hidden="true">≋</span> SmartQueue</a><span>City Care Clinic <b> / </b> Mathura</span></div></header>
-<main class="wrap">
-<section class="intro"><div><p class="eyebrow">OUTPATIENT SERVICES</p><h1>Patient desk</h1><p>Choose your doctor and follow your place in the queue.</p></div><span class="demo">Simulated clinic</span></section>
-<div class="layout">
-<section aria-labelledby="directory"><h2 id="directory">Consultation rooms</h2>
-<div class="filters"><label>Find a doctor<input id="search" type="search" placeholder="Name or specialty"></label><label>Sort by<select id="sort"><option value="room">Room number</option><option value="wait">Shortest wait</option></select></label></div>
-<div id="rooms"></div></section>
-<aside><section class="ticket" aria-labelledby="mytoken"><p class="eyebrow">PATIENT COPY</p><h2 id="mytoken">Your token</h2><div id="ticket"></div></section>
-<details><summary>Demo controls</summary><p>Move one room forward to see how a patient’s position and wait change.</p><label>Consultation room<select id="demo-room"></select></label><button id="advance">Advance consultation</button></details></aside>
-</div><p id="notice" role="status" aria-live="polite"></p></main>
-<footer class="wrap">City Care Clinic · Frontend demonstration · Sample queues only</footer>
-<script type="module" src="app.js"></script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#123b36" />
+    <title>SmartQueue · Clinic workspace</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <div class="shell">
+      <aside class="rail">
+        <a href="#patient" class="brand"
+          ><span class="brandmark" aria-hidden="true">≋</span>SmartQueue</a
+        >
+        <div class="navtitle">WORKSPACE</div>
+        <nav id="nav" aria-label="Clinic workspace"></nav>
+        <div class="railfoot">
+          <b>City Care Clinic</b><small>Mathura, Uttar Pradesh</small>
+        </div>
+      </aside>
+      <div class="body">
+        <header>
+          <span>Workspace <i>/</i> <b id="crumb">Patient desk</b></span
+          ><span class="local"><span class="dot"></span> Local demo</span>
+        </header>
+        <main id="main" tabindex="-1"></main>
+      </div>
+    </div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
