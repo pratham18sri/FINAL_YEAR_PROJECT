@@ -67,3 +67,9 @@ Run `npm test` for validation and unauthenticated API checks. To also exercise t
 | server/local.js | Local API and static file server |
 
 The original [SmartQueue project](https://github.com/Abhaykauahal21/smartqueue/tree/9acfd9045da00d838467d29d4dc923a5d5cc056e) is preserved in `reference/smartqueue.bundle`. The active application uses MongoDB and the live workflows above.
+
+## Render deployment and signup troubleshooting
+
+Use a **Web Service**, with `npm ci` as its build command and `npm start` as its start command. In the service’s **Environment** panel, set `MONGODB_URI` to the complete Atlas driver connection string and `MONGODB_DB` to the intended database. The runtime also accepts `MONGO_URI` or `MONGODB_URL` when the primary setting is empty. Staff registration additionally uses the invitation codes listed above. Save and deploy the change.
+
+The signup and login forms display a reference code for unexpected failures. Look for the same code in Render **Logs**. A missing URI, invalid template, failed database login, DNS error, network timeout, or insufficient database permissions each produces a separate diagnostic. For a connection timeout, check that the cluster is active and that Atlas allows the service’s **Connect → Outbound** IP ranges. The service can serve the form even when MongoDB is unavailable.

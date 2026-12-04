@@ -7,6 +7,7 @@ import {
   fail,
 } from "../server/auth.js";
 import { act, snapshot, claimVisit } from "../server/clinic.js";
+import { diagnose, guidance } from "../server/database-status.js";
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "private, no-store");
@@ -57,17 +58,14 @@ export default async function handler(req, res) {
     }
     res.end(JSON.stringify(result));
   } catch (e) {
-    res.statusCode =
-      e instanceof Problem ? e.status : e instanceof SyntaxError ? 400 : 503;
-    res.end(
-      JSON.stringify({
-        error:
-          e instanceof Problem
-            ? e.message
-            : e instanceof SyntaxError
-              ? "Invalid JSON."
-              : "Clinic database unavailable. Please try again shortly.",
-      }),
-    );
+    if (e instanceof Problem || e instanceof SyntaxError) {
+      res.statusCode = e instanceof Problem ? e.status : 400;
+      res.end(JSON.stringify({ error: e instanceof Problem ? e.message : "Invalid JSON." }));
+      return;
+    }
+    const code = diagnose(e);
+    console.error("[SmartQueue]", code, guidance[code]);
+    res.statusCode = code === "APP_ERROR" ? 500 : 503;
+    res.end(JSON.stringify({ error: "Clinic service unavailable. Contact the clinic with reference " + code + ".", code }));
   }
 }

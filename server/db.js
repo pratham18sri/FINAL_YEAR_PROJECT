@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
 import { prepareSampleMarker } from "./samples.js";
+import { mongoSettings } from "./database-status.js";
 let pending;
 export async function database() {
   if (!pending)
@@ -10,14 +11,14 @@ export async function database() {
   return pending;
 }
 async function connect() {
-  if (!process.env.MONGODB_URI) throw Error("Database not configured");
-  const client = new MongoClient(process.env.MONGODB_URI, {
+  const { uri, name } = mongoSettings(process.env);
+  const client = new MongoClient(uri, {
     serverSelectionTimeoutMS: 5000,
     maxPoolSize: 8,
   });
   try {
     await client.connect();
-    const db = client.db(process.env.MONGODB_DB || "smartqueue");
+    const db = client.db(name);
     await Promise.all([
       db.collection("users").createIndex({ email: 1 }, { unique: true }),
       db.collection("rooms").createIndex({ room: 1 }, { unique: true }),
