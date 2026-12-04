@@ -855,3 +855,147 @@ main:fullscreen .big-token {
     display: none;
   }
 }
+.account {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 390px);
+  gap: clamp(20px, 5vw, 80px);
+  align-items: start;
+  padding: 4vh 0;
+}
+.account-intro {
+  background: #143e34;
+  color: white;
+  padding: clamp(20px, 4vw, 64px);
+  border-radius: 20px;
+}
+.account-intro .eyebrow {
+  color: #c8e8ab;
+}
+.account-intro h1 {
+  font-size: clamp(38px, 5vw, 75px);
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+  margin: 24px 0;
+}
+.account-intro p {
+  max-width: 32em;
+  color: #dae8de;
+}
+.account-flow {
+  border-top: 1px dashed #6c8e7c;
+  padding-top: 22px;
+  margin-top: 32px;
+  font-size: 13px;
+}
+.account-flow span {
+  color: #c8e8ab;
+}
+.account form,
+dialog form,
+.formgroup {
+  display: grid;
+  gap: 13px;
+}
+.formgroup[hidden] {
+  display: none;
+}
+.account label,
+dialog label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.account input,
+dialog input {
+  background: white;
+  border: 1px solid #bacdc3;
+  padding: 10px;
+  border-radius: 7px;
+  min-width: 0;
+  font: inherit;
+}
+.account form > p {
+  margin: 0;
+}
+.account .formerror,
+.formerror {
+  color: #922e25;
+  font-size: 13px;
+}
+.formerror:empty {
+  display: none;
+}
+dialog {
+  border: 0;
+  border-radius: 14px;
+  padding: 28px;
+  width: min(400px, 95vw);
+}
+dialog::backdrop {
+  background: #153b3280;
+}
+.railfoot button {
+  margin-top: 12px;
+}
+.brand {
+  white-space: nowrap;
+}
+header .local {
+  font-size: 11px;
+}
+@media (max-width: 800px) {
+  .account {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  .account-intro {
+    padding: 20px;
+  }
+  .account-intro h1 {
+    margin: 8px 0;
+    font-size: 34px;
+  }
+  .account-flow {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .railfoot:has(#logout) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 4px 0;
+    border: 0;
+  }
+  .railfoot:has(#logout) > b {
+    display: none;
+  }
+  .railfoot button {
+    margin: 0;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+}
+.linkpass {
+  margin-top: 10px;
+}
+.slip {
+  font:
+    700 30px/1.5 ui-monospace,
+    monospace;
+}
+.panel li {
+  flex-wrap: wrap;
+}
+.panel li span {
+  overflow-wrap: anywhere;
+}
+#issuedCode {
+  user-select: all;
+  letter-spacing: 0.05em;
+}
+#issued p {
+  margin: 14px 0;
+}

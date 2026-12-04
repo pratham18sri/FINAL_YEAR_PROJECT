@@ -1,46 +1,61 @@
-# SmartQueue · Clinic workspace
+# SmartQueue · Live clinic workspace
 
-A final-year project demonstration for City Care Clinic. Four connected views share one simulated outpatient clinic in the same browser profile. Patients take a digital ticket, reception handles the queue, the waiting room displays calls, and the insights screen summarizes the session.
+SmartQueue manages outpatient queues using real accounts and manually entered clinic records. MongoDB is the source of truth for accounts, sessions, consultation rooms, visits and queue activity. A new database starts empty. The app never seeds patients, staff or tokens. Earlier browser-demo data is intentionally ignored.
 
-![SmartQueue patient desk with the digital pass, room statistics and specialist directory](assets/patient-desk.webp)
+## What each account can do
 
-## Start locally
-
-From the repository root, run `py -m http.server 8000 --bind 127.0.0.1` on Windows or `python3 -m http.server 8000 --bind 127.0.0.1` on macOS/Linux. Open <http://localhost:8000>. Serve all tabs from the same address and port. The frontend needs no dependency installation.
-
-| View | What you can demonstrate |
+| Account | Workflow |
 | --- | --- |
-| Patient desk, `#patient` | Compare specialists, search and sort by estimated wait, take one ticket, track your position, print or leave the queue. |
-| Reception, `#reception` | Choose a room, register walk-ins, finish consultations, call the next patient, hold and recall tokens, pause or reopen intake. |
-| Waiting room, `#board` | Show the current token and up to three upcoming tokens per room. Fullscreen mode is suitable for a waiting-room display. |
-| Queue insights, `#insights` | Compare the four queue lengths and see completed consultations, held tokens and the 12 latest actions. |
+| Patient | Sign up with a name, email and password. Search registered doctors, compare estimated waits, check in, print a ticket, cancel a waiting visit and review personal visit history. Link a reception-issued walk-in using its one-time code. |
+| Doctor | Register with a doctor invitation, specialty, unique room code and usual consultation time. Manage your assigned room, pause intake, hold or recall a token, call the next patient and complete consultations. Edit the specialty and consultation duration. |
+| Receptionist | Register with a reception invitation. Select any room, enter a walk-in’s name, issue a token and private claim code, and coordinate active and held queues. |
 
-## Three-minute review
+All three roles sign in through one form. The server loads the role saved at registration and checks permissions on each write. The waiting-room screen shows token numbers and upcoming calls. Patient accounts receive their own history. Staff-only queue lists show names to receptionists and the assigned doctor.
 
-1. On a fresh demo open the patient desk and take Dr. Meera Iyer’s token. C-016 is in consultation and you receive C-017. The estimated wait is 12 minutes.
-2. Open Reception in a second tab at the same address. Select room 201. Place C-017 on hold. Return to the patient tab to see its new status, then recall it at reception.
-3. Open Waiting room in a third tab. In reception select **Finish & call next**. The board now calls C-017 and the patient ticket shows “It’s your turn.”
-4. Finish the consultation. Open Queue insights to inspect the completion count and action history. The patient can archive the completed ticket.
-5. Pause intake for a room. New tokens are disabled there while its existing queue can continue.
+## Run with MongoDB Atlas
 
-State persists through refresh and browser restart. For repeat demonstrations the token numbers continue from the previous visit. The first launch imports this tab’s previous patient-desk demo when available. The workspace uses fictitious tokens and a single shared demo patient. The role switcher is open for presentations.
+1. Install Node.js 22.12 or newer and run `npm ci`.
+2. Copy `.env.example` to `.env` in the repository root. Set `MONGODB_URI` to your Atlas connection string and `MONGODB_DB` to your application database, for example `smartqueue`. The database user needs read/write access to that database. Permit the application host in Atlas Network Access.
+3. Set separate, random `DOCTOR_SIGNUP_CODE` and `RECEPTION_SIGNUP_CODE` values. Run `node -e "console.log(require('node:crypto').randomBytes(24).toString('base64url'))"` twice to generate them locally. Share each code privately with its respective staff group. Patient registration needs no code.
+4. Run `npm start` and open <http://localhost:3000>. The local Node server runs both the frontend and API. Queue mutations use transactions and require Atlas or a MongoDB replica set.
 
-## Engineering scope
+| Server setting | Purpose |
+| --- | --- |
+| MONGODB_URI | MongoDB connection string, including credentials |
+| MONGODB_DB | Application database name, defaults to smartqueue |
+| DOCTOR_SIGNUP_CODE | Invitation for doctor registration |
+| RECEPTION_SIGNUP_CODE | Invitation for receptionist registration |
 
-| Milestone | Planned project share |
-| --- | ---: |
-| Patient experience, ticket lifecycle, responsive layout and print | 20% |
-| Reception workflow, room calls, browser persistence and cross-tab updates | 20% |
-| Queue insights, review scenario and lifecycle regression tests | 10% |
-| Next phase: server APIs, authentication, shared database and cross-device delivery | 30% |
-| Final phase: deployment, measured wait predictions, accessibility and user evaluation | 20% |
+For Vercel, import this repository with the root directory set to the repository root. Add these four values as server environment variables before deploying. The checked-in configuration serves the frontend from `public/` and `api/clinic.js` provides the Node API. Redeploy after changing environment values. The MongoDB password and staff codes belong outside Git and browser code.
 
-The current milestone covers the first 50% of this proposed rubric. The queue estimate is deterministic: each active consultation and each waiting patient ahead adds one default consultation duration for that specialist. A held token loses its active place; recall places it first among waiting tokens. Queue changes use serialized IndexedDB transactions. BroadcastChannel informs peer tabs, with a polling fallback. Separate browsers and devices have independent state.
+## First live walkthrough
 
-Run `node --test tests/queue.test.mjs` with Node 22.7+ for the queue regression suite. No app build step is required.
+1. Register one doctor, filling in the real specialty, room and minutes per visit. The room becomes available to patients and reception.
+2. Using separate browser profiles for separate roles, register a receptionist and a patient. The patient can either take a token online or link a walk-in.
+3. At reception choose the doctor’s room, select **Register walk-in**, enter the patient's name and hand them the displayed token and single-use claim code.
+4. In the patient account choose **Link a walk-in ticket** and enter the code. Reception or the assigned doctor can put the token on hold, recall it and call the patient.
+5. Watch the ticket and waiting-room board from the other sessions. Complete the consultation to move it into the patient’s history. Open Queue insights to view room workloads, completions and recent actions.
 
-## Source and future work
+## Data and update model
 
-The four sample doctors, room defaults and numbering follow [Abhaykauahal21/smartqueue](https://github.com/Abhaykauahal21/smartqueue/tree/9acfd9045da00d838467d29d4dc923a5d5cc056e). An exact Git bundle of the original Next.js project is included. Run `git clone reference/smartqueue.bundle smartqueue-reference` to inspect its database, API routes, staff authentication, simulator and estimator.
+- Signed-in pages fetch a fresh snapshot every 2.5 seconds while visible, immediately after local actions, and when the browser regains focus. Hosting the API allows different devices to see the same records. Active and held visits remain open until staff or the patient takes an action.
+- Each room has a monotonically increasing token number and a version. MongoDB transactions update room counters, visits and activity together. Stale staff actions receive a conflict response and the screen refreshes. A unique index permits one active visit per patient.
+- Wait estimates combine the current consultation’s remaining time with the number of people ahead. The duration starts from the doctor’s manually entered default. Up to five recent completed consultations refine it. Durations below one minute are ignored, and samples are capped at twice the room default.
+- Passwords use salted scrypt hashes. Opaque seven-day sessions use HttpOnly cookies and server-side token hashes. Signing out revokes the session. Staff codes are checked on the server. Email verification and password recovery are future additions.
 
-A distinctive next milestone is **queue replay**. Replay the same anonymized arrival and consultation events with one or two active rooms, then compare median and 90th-percentile waits. The current activity log is a UI history. A replay study would need a complete event stream, consultation timings and a repeatable simulation.
+## Tests
+
+Run `npm test` for validation and unauthenticated API checks. To also exercise the three-role integration test, supply `TEST_MONGODB_URI` for a disposable replica set. The test creates and removes its own randomly named database. It verifies registration, staff invitations, login and logout, ownership, private walk-in linking, mutations, cross-account visibility and concurrent queue updates.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| public/ | Patient and staff screens, forms, ticket printing and browser polling |
+| api/clinic.js | HTTP request handling for Vercel and local use |
+| server/auth.js | Registration, password validation, sessions and sign-in throttling |
+| server/clinic.js | Queue actions, walk-in claims and role-aware monitoring |
+| server/db.js | MongoDB connection, indexes and transaction scope |
+| server/local.js | Local API and static file server |
+
+The original [SmartQueue project](https://github.com/Abhaykauahal21/smartqueue/tree/9acfd9045da00d838467d29d4dc923a5d5cc056e) is preserved in `reference/smartqueue.bundle`. The active application uses MongoDB and the live workflows above.

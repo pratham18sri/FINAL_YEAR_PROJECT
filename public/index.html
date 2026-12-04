@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#123b36" />
+    <title>SmartQueue · Clinic workspace</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <div class="shell">
+      <aside class="rail">
+        <a href="#patient" class="brand"
+          ><span class="brandmark" aria-hidden="true">≋</span>SmartQueue</a
+        >
+        <div class="navtitle">WORKSPACE</div>
+        <nav id="nav" aria-label="Clinic workspace"></nav>
+        <div class="railfoot">
+          <b>Clinic workspace</b><small><span id="identity"></span></small>
+        </div>
+      </aside>
+      <div class="body">
+        <header>
+          <span>Workspace <i>/</i> <b id="crumb">Patient desk</b></span
+          ><span class="local"
+            ><span class="dot"></span>
+            <span id="connection">Connecting</span></span
+          >
+        </header>
+        <main id="main" tabindex="-1">
+          <p>Connecting to your workspace…</p>
+        </main>
+      </div>
+    </div>
+    <dialog id="walkin">
+      <form id="walkform">
+        <h2>Register a walk-in</h2>
+        <p id="walkroom"></p>
+        <label
+          >Patient name<input
+            name="patientName"
+            required
+            minlength="2"
+            maxlength="80"
+            autocomplete="off"
+        /></label>
+        <p class="formerror" role="alert"></p>
+        <div class="row">
+          <button type="button" class="secondary" id="dismiss">Cancel</button
+          ><button class="act">Issue token</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="issued">
+      <h2>Walk-in ticket issued</h2>
+      <p id="issuedToken" class="slip"></p>
+      <p>
+        Give this one-time claim code to the patient so they can track the visit
+        in their account.
+      </p>
+      <p><code id="issuedCode"></code></p>
+      <button class="act" data-close>Done</button>
+    </dialog>
+    <dialog id="claimDialog">
+      <form id="claimForm">
+        <h2>Link a walk-in ticket</h2>
+        <label
+          >Code from reception<input
+            required
+            name="claimCode"
+            minlength="20"
+            maxlength="20"
+            autocomplete="off"
+        /></label>
+        <p class="formerror" role="alert"></p>
+        <div class="row">
+          <button type="button" class="secondary" data-close>Cancel</button
+          ><button class="act">Link ticket</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="profileDialog">
+      <form id="profileForm">
+        <h2>Edit consultation room</h2>
+        <label
+          >Specialty<input
+            required
+            name="specialty"
+            minlength="2"
+            maxlength="80" /></label
+        ><label
+          >Default minutes per visit<input
+            required
+            type="number"
+            name="minutes"
+            min="1"
+            max="180"
+        /></label>
+        <p class="formerror" role="alert"></p>
+        <div class="row">
+          <button type="button" class="secondary" data-close>Cancel</button
+          ><button class="act">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

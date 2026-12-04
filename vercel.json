@@ -1,0 +1,5 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": { "api/clinic.js": { "maxDuration": 30 } }
+}
