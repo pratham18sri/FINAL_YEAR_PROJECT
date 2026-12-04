@@ -1,4 +1,5 @@
 import { MongoClient } from "mongodb";
+import { prepareSampleMarker } from "./samples.js";
 let pending;
 export async function database() {
   if (!pending)
@@ -36,6 +37,7 @@ async function connect() {
       db.collection("visits").createIndex({ doctor: 1, status: 1 }),
       db.collection("events").createIndex({ time: -1 }),
     ]);
+    await prepareSampleMarker(db);
     return { db, client };
   } catch (error) {
     await client.close();

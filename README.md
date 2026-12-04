@@ -1,6 +1,6 @@
 # SmartQueue · Live clinic workspace
 
-SmartQueue manages outpatient queues using real accounts and manually entered clinic records. MongoDB is the source of truth for accounts, sessions, consultation rooms, visits and queue activity. A new database starts empty. The app never seeds patients, staff or tokens. Earlier browser-demo data is intentionally ignored.
+SmartQueue manages outpatient queues using real accounts and manually entered clinic records. MongoDB is the source of truth for accounts, sessions, consultation rooms, visits and queue activity. On first sign-in, two clearly labelled sample rooms start with persistent MongoDB visits. Staff actions update the same records that patients and monitoring screens read. Earlier browser-demo data is intentionally ignored.
 
 ## What each account can do
 
@@ -27,6 +27,14 @@ All three roles sign in through one form. The server loads the role saved at reg
 | RECEPTION_SIGNUP_CODE | Invitation for receptionist registration |
 
 For Vercel, import this repository with the root directory set to the repository root. Add these four values as server environment variables before deploying. The checked-in configuration serves the frontend from `public/` and `api/clinic.js` provides the Node API. Redeploy after changing environment values. The MongoDB password and staff codes belong outside Git and browser code.
+
+## Automatic sample queues
+
+Use your usual signup and login. No import command or demo password is needed. On the first authenticated dashboard load, DEMO-101 and DEMO-202 each receive five visits: one completed, one in consultation, two waiting and one on hold. An untouched registered doctor’s room also receives a starter queue on that doctor’s first dashboard visit. Existing active rooms keep their records. Returning to the dashboard leaves completed, held and recalled tokens where you left them.
+
+For a quick review, sign in as reception and open DEMO-101. Open a patient account in a second browser profile, take a token for DEMO-101, then finish the current consultation from reception. The patient’s position and the waiting-room board update within the usual 2.5-second refresh interval. A doctor can demonstrate the same workflow in their assigned room.
+
+To run a clean clinic, set `SEED_SAMPLE_DATA=false` before first use with a fresh database. Changing this setting later stops new sample inserts and preserves existing records.
 
 ## First live walkthrough
 

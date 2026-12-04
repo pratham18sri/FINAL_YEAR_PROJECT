@@ -1,6 +1,7 @@
 import { randomUUID, randomBytes } from "node:crypto";
 import { atomic } from "./db.js";
 import { publicUser, field, fail, digest } from "./auth.js";
+import { initializeSamples } from "./samples.js";
 const active = ["waiting", "held", "serving"];
 const messages = {
   join: "Patient checked in",
@@ -183,6 +184,7 @@ export async function act(db, client, user, data) {
 }
 export async function snapshot(db, client, user) {
   return atomic(client, async (session) => {
+    await initializeSamples(db, session, user);
     const docs = await db
       .collection("rooms")
       .find({}, { session })
@@ -209,6 +211,7 @@ export async function snapshot(db, client, user) {
             5,
         ),
         defaultMinutes: d.minutes,
+        sample: d.sample === true,
         mine: d._id === user._id,
       });
       rooms[d.room] = {

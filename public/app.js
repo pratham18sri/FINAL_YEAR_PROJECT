@@ -135,7 +135,7 @@ function directory() {
           .map((s) => s[0])
           .join("");
         return `<article class="doctor"><div class="row"><div class="avatar colorA">${initials}</div><span class="pill ${r.paused ? "muted" : ""}">${r.paused ? "Intake paused" : "Accepting tokens"}</span></div>
-    <h3>${d.name}</h3><p>${d.specialty} · Room ${d.room}</p><div class="consult"><span>${icon("clock")} ${waitMinutes(d, r)} min est.</span><span>${r.waiting.length} waiting</span></div>
+    <h3>${d.name}</h3>${d.sample ? '<small class="subtle">Sample room</small>' : ""}<p>${d.specialty} · Room ${d.room}</p><div class="consult"><span>${icon("clock")} ${waitMinutes(d, r)} min est.</span><span>${r.waiting.length} waiting</span></div>
     ${action("join", d.code, "Take token " + icon("arrow"), null, !!state.ticket || r.paused)}</article>`;
       })
       .join("") ||

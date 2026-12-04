@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { database } from "../server/db.js";
+import { snapshot, act } from "../server/clinic.js";
+
+test("concurrent first dashboards seed once and retain live role changes", {skip: !process.env.TEST_MONGODB_URI}, async t => {
+  process.env.MONGODB_URI = process.env.TEST_MONGODB_URI;
+  process.env.MONGODB_DB = "sq_test_" + randomUUID().replaceAll("-", "");
+  process.env.SEED_SAMPLE_DATA = "true";
+  const {db,client} = await database();
+  t.after(async()=>{await db.dropDatabase();await client.close();});
+  const staff={_id:"r", name:"Reception",role:"reception"};
+  const patient={_id:"p",name:"Patient",role:"patient"};
+  const doc={_id:"d",name:"Doctor",role:"doctor"};
+  const takeSnapshot=u=>snapshot(db,client,u);
+  await Promise.all([staff,patient,staff,patient].map(takeSnapshot));
+  assert.equal(await db.collection("visits").countDocuments(),10);
+  const code="DEMO-101";
+  let room=(await takeSnapshot(patient)).rooms[code];
+  assert.deepEqual(room.waiting,[3,4]);
+  await act(db,client,patient,{type:"join",code,version:room.version});
+  room=(await takeSnapshot(staff)).rooms[code];
+  assert.deepEqual(room.waiting,[3,4,6]);
+  await act(db,client,staff,{type:"advance",code,version:room.version,number:2});
+  const seen=await takeSnapshot(patient);
+  assert.equal(seen.ticket.number,6);
+  assert.equal(seen.rooms[code].serving,3);
+  assert.deepEqual(seen.rooms[code].waiting,[4,6]);
+  await db.collection("rooms").insertOne({_id:doc._id,room:"OPD",name:"Doctor",specialty:"Medicine",minutes:10,last:0,paused:false,version:0});
+  await Promise.all([doc,doc].map(takeSnapshot));
+  assert.deepEqual((await takeSnapshot(doc)).rooms.OPD.held,[5]);
+  assert.equal(await db.collection("visits").countDocuments(),16);
+});

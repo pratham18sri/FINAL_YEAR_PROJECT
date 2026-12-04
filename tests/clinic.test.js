@@ -40,6 +40,7 @@ test(
   { skip: !process.env.TEST_MONGODB_URI },
   async (t) => {
     // Always use a unique test database; never touch the configured application DB.
+    process.env.SEED_SAMPLE_DATA = "false";
     process.env.MONGODB_URI = process.env.TEST_MONGODB_URI;
     process.env.MONGODB_DB = "sq_test_" + randomUUID().replaceAll("-", "");
     process.env.DOCTOR_SIGNUP_CODE = randomUUID();
